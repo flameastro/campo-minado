@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/time.h>
+#include <unistd.h>
 
 #define WHITE "\x1b[37m"
 #define RED "\x1b[31m"
@@ -17,11 +18,12 @@
 #define RESET "\x1b[0m"
 
 // TODO: adicionar dificuldades
-// TODO: modo inserir bandeiras
+// TODO: modo inserir bandeiras (prefixo b -> bandeiras, prefixo c -> cavar)
+// TODO: Verificar se o user ganhou (claro) -> se (total_quadrados - total_bombas == quadrados_preenchidos)
 
 #define COLUNAS 10
 #define LINHAS 10
-#define CHANCE_BOMBA 10
+#define CHANCE_BOMBA 7
 #define MIN 0
 #define MAX 9
 #define POSICOES 8
@@ -104,10 +106,12 @@ void abre_espaco(int pos[2]) {
 }
 
 void montar_tabuleiro(void) {
+    // Gerando seed
     struct timeval tv;
     gettimeofday(&tv, NULL);
 
-    srand((unsigned int)tv.tv_usec);
+    unsigned int seed = (unsigned int)(tv.tv_sec ^ (tv.tv_usec << 12) ^ getpid());
+    srand(seed);
 
     for (int i = 0; i < LINHAS; i++) {
         for (int j = 0; j < COLUNAS; j++) {
@@ -140,39 +144,13 @@ void ver_tabuleiro(int mostrar_bombas) {
                 // customização de cores
                 char caracteres[] = {' ', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'};
                 char *cores[] = {WHITE, GREEN, YELLOW, ORANGE, RED, MAGENTA, CYAN, BLUE, PINK, SKY_BLUE, TEAL};
+                size_t tamanho = 11;
 
-                for (int i = 0; i < 10; i++) {
+                for (int i = 0; i < tamanho; i++) {
                     if (item.caractere == caracteres[i]) {
                         printf("|%s %c " RESET, cores[i], item.caractere);
                     }
                 }
-
-                // if (item.caractere == ' ') {
-                //     printf("| %c ", item.caractere);
-                // }
-                // else if (item.caractere == '0') {
-                //     printf("|" GREEN " %c " RESET, item.caractere);
-                // }
-                // else if (item.caractere == '1') {
-                //     printf("|" YELLOW " %c " RESET, item.caractere);
-                // }
-                // else if (item.caractere == '2') {
-                //     printf("|" ORANGE " %c " RESET, item.caractere);
-                // }
-                // else if (item.caractere == '3') {
-                //     printf("|" RED " %c " RESET, item.caractere);
-                // }
-                // else if (item.caractere == '4') {
-                //     printf("|" MAGENTA " %c " RESET, item.caractere);
-                // }
-                // else if (item.caractere == '5') {
-                //     printf("|" CYAN " %c " RESET, item.caractere);
-                // }
-                // else if (item.caractere == '6') {
-                //     printf("|" BLUE " %c " RESET, item.caractere);
-                // }
-
-                // printf("| %c ", item.caractere);
             }
         }
 
@@ -185,8 +163,8 @@ void ver_tabuleiro(int mostrar_bombas) {
 int valida_posicao(int pos[2]) { return ((pos[0] < MIN) || (pos[0] > MAX)) || ((pos[1] < MIN) || (pos[1] > MAX)); }
 
 void jogar(void) {
-    char pos1;
-    int pos2;
+    char pos1 = ' ';
+    int pos2 = 0;
     int pos[2];
 
     quadrado item;
@@ -196,6 +174,8 @@ void jogar(void) {
 
         printf("Escolha uma posição válida (ex:A 1): ");
         scanf("%c %d", &pos1, &pos2);
+
+        printf("Antes %d Depois %d\n", pos1, pos1 - 17);
 
         // convertendo pos1 para int
         pos1 -= 17;
