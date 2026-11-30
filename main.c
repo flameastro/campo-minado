@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/time.h>
 #include <unistd.h>
 
@@ -19,14 +20,14 @@
 
 // TODO: adicionar dificuldades
 // TODO: modo inserir bandeiras (prefixo b -> bandeiras, prefixo c -> cavar)
-// TODO: Verificar se o user ganhou (claro) -> se (total_quadrados - total_bombas == quadrados_preenchidos)
 
 #define COLUNAS 10
 #define LINHAS 10
-#define CHANCE_BOMBA 7
+#define CHANCE_BOMBA 8
 #define MIN 0
 #define MAX 9
 #define POSICOES 8
+#define QUADRADOS_TOTAIS (COLUNAS * LINHAS)
 
 typedef struct {
     char caractere;
@@ -41,16 +42,51 @@ void ver_tabuleiro(int mostrar_bombas);
 int valida_posicao(int pos[2]);
 void jogar(void);
 void abre_espaco(int pos[2]);
+int conta_quadrados(char *item);
+void limpar_buffer(void);
 
 int main(void) {
     montar_tabuleiro();
+    int bombas = conta_quadrados("bomba");
+    int abertos = conta_quadrados("aberto");
+    int restantes = QUADRADOS_TOTAIS - bombas - abertos;
 
-    while (1) {
-        ver_tabuleiro(0);
+    while (restantes > 0) {
+        ver_tabuleiro(1);
+
+        printf("Quantidade total: %d\nBombas: %d\nAbertos: %d\nrestantes: %d\n", QUADRADOS_TOTAIS, bombas, abertos,
+               restantes);
+
         jogar();
+
+        bombas = conta_quadrados("bomba");
+        abertos = conta_quadrados("aberto");
+        restantes = QUADRADOS_TOTAIS - bombas - abertos;
     }
 
+    printf("Você venceu!");
+
     return 0;
+}
+
+int conta_quadrados(char *item) {
+    int total = 0;
+
+    for (int i = 0; i < LINHAS; i++) {
+        for (int j = 0; j < COLUNAS; j++) {
+            if (strcmp(item, "bomba") == 0) {
+                if (tabuleiro[i][j].eh_bomba) {
+                    total++;
+                }
+            } else if (strcmp(item, "aberto") == 0) {
+                if (tabuleiro[i][j].esta_aberto) {
+                    total++;
+                }
+            }
+        }
+    }
+
+    return total;
 }
 
 void abre_espaco(int pos[2]) {
@@ -162,6 +198,12 @@ void ver_tabuleiro(int mostrar_bombas) {
 
 int valida_posicao(int pos[2]) { return ((pos[0] < MIN) || (pos[0] > MAX)) || ((pos[1] < MIN) || (pos[1] > MAX)); }
 
+void limpar_buffer(void) {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
+}
+
 void jogar(void) {
     char pos1 = ' ';
     int pos2 = 0;
@@ -174,8 +216,7 @@ void jogar(void) {
 
         printf("Escolha uma posição válida (ex:A 1): ");
         scanf("%c %d", &pos1, &pos2);
-
-        printf("Antes %d Depois %d\n", pos1, pos1 - 17);
+        limpar_buffer();
 
         // convertendo pos1 para int
         pos1 -= 17;
