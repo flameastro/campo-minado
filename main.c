@@ -4,6 +4,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 
+// COLORS
 #define WHITE "\x1b[37m"
 #define RED "\x1b[31m"
 #define GREEN "\x1b[32m"
@@ -18,17 +19,15 @@
 #define DARK_GRAY "\x1b[90m"
 #define RESET "\x1b[0m"
 
-// TODO: adicionar dificuldades
-// TODO: modo inserir bandeiras (prefixo b -> bandeiras, prefixo c -> cavar)
-// (E se tentar inserir a bandeira num lugar que ja esta ocupado?..., ah mas ja fez a verificação antes...)
-
+// MACROS
 #define COLUNAS 10
 #define LINHAS 10
-#define CHANCE_BOMBA 10
 #define MIN 0
 #define MAX 9
 #define POSICOES 8
 #define QUADRADOS_TOTAIS (COLUNAS * LINHAS)
+
+int frequencia_bombas = 0;
 
 typedef struct {
     char caractere;
@@ -49,6 +48,29 @@ int valida_posicao(int pos[2]);
 void limpa_buffer(void);
 
 int main(void) {
+    int dificuldade = 0;
+
+    do {
+        printf("Escolha a dificuldade (1-3)\n");
+        printf("---------------------------\n");
+        printf("1 - Fácil\n");
+        printf("2 - Médio\n");
+        printf("3 - Difícil\n");
+        printf("---------------------------\n");
+
+        scanf("%d", &dificuldade);
+    } while ((dificuldade < 1) || (dificuldade > 3));
+
+    if (dificuldade == 1) {
+        frequencia_bombas = 15;
+    } else if (dificuldade == 2) {
+        frequencia_bombas = 10;
+    } else {
+        frequencia_bombas = 5;
+    }
+
+    limpa_buffer();
+
     montar_tabuleiro();
 
     int bombas = conta_quadrados("bomba");
@@ -65,6 +87,8 @@ int main(void) {
         bombas = conta_quadrados("bomba");
         abertos = conta_quadrados("aberto");
         restantes = QUADRADOS_TOTAIS - bombas - abertos;
+
+        system("clear");
     }
 
     ver_tabuleiro(1);
@@ -83,7 +107,7 @@ void montar_tabuleiro(void) {
 
     for (int i = 0; i < LINHAS; i++) {
         for (int j = 0; j < COLUNAS; j++) {
-            tabuleiro[i][j].eh_bomba = (rand() % CHANCE_BOMBA == 0);
+            tabuleiro[i][j].eh_bomba = (rand() % frequencia_bombas == 0);
             tabuleiro[i][j].esta_aberto = 0;
             tabuleiro[i][j].caractere = ' ';
         }
@@ -127,7 +151,14 @@ void ver_tabuleiro(int mostrar_bombas) {
     printf("  -----------------------------------------\n");
 }
 
-void adiciona_bandeira(int pos[2]) { tabuleiro[pos[0]][pos[1]].caractere = 'x'; }
+void adiciona_bandeira(int pos[2]) {
+    quadrado item = tabuleiro[pos[0]][pos[1]];
+    if (item.caractere == 'x') {
+        tabuleiro[pos[0]][pos[1]].caractere = ' ';
+    } else {
+        tabuleiro[pos[0]][pos[1]].caractere = 'x';
+    }
+}
 
 void jogar(void) {
     char operacao = ' ';
@@ -139,19 +170,19 @@ void jogar(void) {
     quadrado item;
     int res;
 
-    while ((operacao != 'c') && (operacao != 'b')) {
-        printf("\"c\" para cavar | \"b\" para colocar bandeira: ");
+    do {
+        printf("\"c\" para cavar | \"b\" para colocar/remover bandeira: ");
         scanf("%c", &operacao);
-    }
 
-    limpa_buffer();
+        limpa_buffer();
+    } while ((operacao != 'c') && (operacao != 'b'));
 
     do {
-        printf("Escolha uma posição válida (ex:A 1): ");
-        res = scanf("%c %d", &pos1, &pos2);
+        printf("Escolha uma posição válida (ex:A0): ");
+        res = scanf("%c%d", &pos1, &pos2);
 
         // convertendo pos1 para int
-        pos1 -= 17;
+        pos1 -= 17; // modificando pelo ASCII
         pos1 -= '0';
 
         // adicionando pos1 e pos2 no array pos
