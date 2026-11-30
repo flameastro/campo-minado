@@ -23,7 +23,7 @@
 
 #define COLUNAS 10
 #define LINHAS 10
-#define CHANCE_BOMBA 8
+#define CHANCE_BOMBA 10
 #define MIN 0
 #define MAX 9
 #define POSICOES 8
@@ -39,23 +39,24 @@ quadrado tabuleiro[LINHAS][COLUNAS];
 
 void montar_tabuleiro(void);
 void ver_tabuleiro(int mostrar_bombas);
-int valida_posicao(int pos[2]);
 void jogar(void);
 void abre_espaco(int pos[2]);
+
 int conta_quadrados(char *item);
+int valida_posicao(int pos[2]);
 void limpar_buffer(void);
 
 int main(void) {
     montar_tabuleiro();
+
     int bombas = conta_quadrados("bomba");
     int abertos = conta_quadrados("aberto");
     int restantes = QUADRADOS_TOTAIS - bombas - abertos;
 
     while (restantes > 0) {
-        ver_tabuleiro(1);
+        system("clear");
 
-        printf("Quantidade total: %d\nBombas: %d\nAbertos: %d\nrestantes: %d\n", QUADRADOS_TOTAIS, bombas, abertos,
-               restantes);
+        ver_tabuleiro(0);
 
         jogar();
 
@@ -64,81 +65,11 @@ int main(void) {
         restantes = QUADRADOS_TOTAIS - bombas - abertos;
     }
 
+    ver_tabuleiro(1);
+
     printf("Você venceu!");
 
     return 0;
-}
-
-int conta_quadrados(char *item) {
-    int total = 0;
-
-    for (int i = 0; i < LINHAS; i++) {
-        for (int j = 0; j < COLUNAS; j++) {
-            if (strcmp(item, "bomba") == 0) {
-                if (tabuleiro[i][j].eh_bomba) {
-                    total++;
-                }
-            } else if (strcmp(item, "aberto") == 0) {
-                if (tabuleiro[i][j].esta_aberto) {
-                    total++;
-                }
-            }
-        }
-    }
-
-    return total;
-}
-
-void abre_espaco(int pos[2]) {
-    tabuleiro[pos[0]][pos[1]].esta_aberto = 1;
-
-    int tot = 0; // quantidade de bombas ao redor (máximo de 8 quadrados podem ter a bomba)
-
-    quadrado superior_esquerda = tabuleiro[pos[0] - 1][pos[1] - 1];
-    quadrado superior = tabuleiro[pos[0]][pos[1] - 1];
-    quadrado superior_direita = tabuleiro[pos[0] + 1][pos[1] - 1];
-    quadrado direita = tabuleiro[pos[0] + 1][pos[1]];
-    quadrado inferior_direita = tabuleiro[pos[0] + 1][pos[1] + 1];
-    quadrado inferior = tabuleiro[pos[0]][pos[1] + 1];
-    quadrado inferior_esquerda = tabuleiro[pos[0] - 1][pos[1] + 1];
-    quadrado esquerda = tabuleiro[pos[0] - 1][pos[1]];
-
-    quadrado posicoes[POSICOES] = {superior_esquerda, superior, superior_direita,  direita,
-                                   inferior_direita,  inferior, inferior_esquerda, esquerda};
-
-    int posicoes_tabuleiro[POSICOES][2] = {{pos[0] - 1, pos[1] - 1}, {pos[0], pos[1] - 1},     {pos[0] + 1, pos[1] - 1},
-                                           {pos[0] + 1, pos[1]},     {pos[0] + 1, pos[1] + 1}, {pos[0], pos[1] + 1},
-                                           {pos[0] - 1, pos[1] + 1}, {pos[0] - 1, pos[1]}};
-
-    // Descobrir a quantidade de posições disponiveis
-    int posicoes_disponiveis[POSICOES][2];
-
-    int quant_posicoes = 0;
-    for (int i = 0; i < POSICOES; i++) {
-        if ((!valida_posicao(posicoes_tabuleiro[i])) && (!posicoes[i].eh_bomba) &&
-            (!tabuleiro[posicoes_tabuleiro[i][0]][posicoes_tabuleiro[i][1]].esta_aberto)) {
-            posicoes_disponiveis[quant_posicoes][0] = posicoes_tabuleiro[i][0];
-            posicoes_disponiveis[quant_posicoes][1] = posicoes_tabuleiro[i][1];
-
-            quant_posicoes++;
-        }
-    }
-
-    // incrementando a variável
-    for (int i = 0; i < POSICOES; i++) {
-        if ((!valida_posicao(posicoes_tabuleiro[i])) && (posicoes[i].eh_bomba)) {
-            tot++;
-        }
-    }
-
-    char ch = (char)(tot + '0');
-    tabuleiro[pos[0]][pos[1]].caractere = ch;
-
-    if (tot == 0) {
-        for (int i = 0; i < quant_posicoes; i++) {
-            abre_espaco(posicoes_disponiveis[i]);
-        }
-    }
 }
 
 void montar_tabuleiro(void) {
@@ -196,26 +127,18 @@ void ver_tabuleiro(int mostrar_bombas) {
     printf("  -----------------------------------------\n");
 }
 
-int valida_posicao(int pos[2]) { return ((pos[0] < MIN) || (pos[0] > MAX)) || ((pos[1] < MIN) || (pos[1] > MAX)); }
-
-void limpar_buffer(void) {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
-    }
-}
-
 void jogar(void) {
     char pos1 = ' ';
     int pos2 = 0;
     int pos[2];
 
     quadrado item;
+    int res;
 
     do {
-        // TODO: Verificar entrada (verificar se o user digitou char/char *)
-
         printf("Escolha uma posição válida (ex:A 1): ");
-        scanf("%c %d", &pos1, &pos2);
+        res = scanf("%c %d", &pos1, &pos2);
+
         limpar_buffer();
 
         // convertendo pos1 para int
@@ -227,7 +150,10 @@ void jogar(void) {
         pos[1] = pos2;
 
         item = tabuleiro[pos[0]][pos[1]];
-    } while ((item.esta_aberto) || (valida_posicao(pos) == 1));
+        if (item.esta_aberto) {
+            printf("Esse quadrado já foi aberto!\n");
+        }
+    } while ((item.esta_aberto) || (valida_posicao(pos) == 1) || (res == 1));
 
     if (item.eh_bomba) {
         printf("Você acertou uma bomba!\n");
@@ -238,4 +164,84 @@ void jogar(void) {
     tabuleiro[pos[0]][pos[1]].esta_aberto = 1;
     tabuleiro[pos[0]][pos[1]].caractere = '0';
     abre_espaco(pos);
+}
+
+void abre_espaco(int pos[2]) {
+    tabuleiro[pos[0]][pos[1]].esta_aberto = 1;
+
+    int tot = 0; // quantidade de bombas ao redor (máximo de 8 quadrados podem ter a bomba)
+
+    quadrado superior_esquerda = tabuleiro[pos[0] - 1][pos[1] - 1];
+    quadrado superior = tabuleiro[pos[0]][pos[1] - 1];
+    quadrado superior_direita = tabuleiro[pos[0] + 1][pos[1] - 1];
+    quadrado direita = tabuleiro[pos[0] + 1][pos[1]];
+    quadrado inferior_direita = tabuleiro[pos[0] + 1][pos[1] + 1];
+    quadrado inferior = tabuleiro[pos[0]][pos[1] + 1];
+    quadrado inferior_esquerda = tabuleiro[pos[0] - 1][pos[1] + 1];
+    quadrado esquerda = tabuleiro[pos[0] - 1][pos[1]];
+
+    quadrado posicoes[POSICOES] = {superior_esquerda, superior, superior_direita,  direita,
+                                   inferior_direita,  inferior, inferior_esquerda, esquerda};
+
+    int posicoes_tabuleiro[POSICOES][2] = {{pos[0] - 1, pos[1] - 1}, {pos[0], pos[1] - 1},     {pos[0] + 1, pos[1] - 1},
+                                           {pos[0] + 1, pos[1]},     {pos[0] + 1, pos[1] + 1}, {pos[0], pos[1] + 1},
+                                           {pos[0] - 1, pos[1] + 1}, {pos[0] - 1, pos[1]}};
+
+    // Descobrir a quantidade de posições disponiveis
+    int posicoes_disponiveis[POSICOES][2];
+
+    int quant_posicoes = 0;
+    for (int i = 0; i < POSICOES; i++) {
+        if ((!valida_posicao(posicoes_tabuleiro[i])) && (!posicoes[i].eh_bomba) &&
+            (!tabuleiro[posicoes_tabuleiro[i][0]][posicoes_tabuleiro[i][1]].esta_aberto)) {
+            posicoes_disponiveis[quant_posicoes][0] = posicoes_tabuleiro[i][0];
+            posicoes_disponiveis[quant_posicoes][1] = posicoes_tabuleiro[i][1];
+
+            quant_posicoes++;
+        }
+    }
+
+    // incrementando a variável
+    for (int i = 0; i < POSICOES; i++) {
+        if ((!valida_posicao(posicoes_tabuleiro[i])) && (posicoes[i].eh_bomba)) {
+            tot++;
+        }
+    }
+
+    char ch = (char)(tot + '0');
+    tabuleiro[pos[0]][pos[1]].caractere = ch;
+
+    if (tot == 0) {
+        for (int i = 0; i < quant_posicoes; i++) {
+            abre_espaco(posicoes_disponiveis[i]);
+        }
+    }
+}
+
+int conta_quadrados(char *item) {
+    int total = 0;
+
+    for (int i = 0; i < LINHAS; i++) {
+        for (int j = 0; j < COLUNAS; j++) {
+            if (strcmp(item, "bomba") == 0) {
+                if (tabuleiro[i][j].eh_bomba) {
+                    total++;
+                }
+            } else if (strcmp(item, "aberto") == 0) {
+                if (tabuleiro[i][j].esta_aberto) {
+                    total++;
+                }
+            }
+        }
+    }
+
+    return total;
+}
+
+int valida_posicao(int pos[2]) { return ((pos[0] < MIN) || (pos[0] > MAX)) || ((pos[1] < MIN) || (pos[1] > MAX)); }
+
+void limpar_buffer(void) {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
 }
