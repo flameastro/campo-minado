@@ -20,6 +20,7 @@
 
 // TODO: adicionar dificuldades
 // TODO: modo inserir bandeiras (prefixo b -> bandeiras, prefixo c -> cavar)
+// (E se tentar inserir a bandeira num lugar que ja esta ocupado?..., ah mas ja fez a verificação antes...)
 
 #define COLUNAS 10
 #define LINHAS 10
@@ -39,12 +40,13 @@ quadrado tabuleiro[LINHAS][COLUNAS];
 
 void montar_tabuleiro(void);
 void ver_tabuleiro(int mostrar_bombas);
+void adiciona_bandeira(int pos[2]);
 void jogar(void);
 void abre_espaco(int pos[2]);
 
 int conta_quadrados(char *item);
 int valida_posicao(int pos[2]);
-void limpar_buffer(void);
+void limpa_buffer(void);
 
 int main(void) {
     montar_tabuleiro();
@@ -66,8 +68,7 @@ int main(void) {
     }
 
     ver_tabuleiro(1);
-
-    printf("Você venceu!");
+    printf("Você ganhou!\n");
 
     return 0;
 }
@@ -108,14 +109,13 @@ void ver_tabuleiro(int mostrar_bombas) {
             if ((mostrar_bombas == 1) && (item.eh_bomba)) {
                 printf("|💣︎ ");
             } else {
-                // customização de cores
-                char caracteres[] = {' ', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'};
+                char caracteres[] = {' ', '0', '1', '2', '3', '4', '5', '6', '7', '8', 'x'};
                 char *cores[] = {WHITE, GREEN, YELLOW, ORANGE, RED, MAGENTA, CYAN, BLUE, PINK, SKY_BLUE, TEAL};
-                size_t tamanho = 11;
+                int tamanho = 11;
 
-                for (int i = 0; i < tamanho; i++) {
-                    if (item.caractere == caracteres[i]) {
-                        printf("|%s %c " RESET, cores[i], item.caractere);
+                for (int k = 0; k < tamanho; k++) {
+                    if (item.caractere == caracteres[k]) {
+                        printf("|%s %c " RESET, cores[k], item.caractere);
                     }
                 }
             }
@@ -127,7 +127,11 @@ void ver_tabuleiro(int mostrar_bombas) {
     printf("  -----------------------------------------\n");
 }
 
+void adiciona_bandeira(int pos[2]) { tabuleiro[pos[0]][pos[1]].caractere = 'x'; }
+
 void jogar(void) {
+    char operacao = ' ';
+
     char pos1 = ' ';
     int pos2 = 0;
     int pos[2];
@@ -135,11 +139,16 @@ void jogar(void) {
     quadrado item;
     int res;
 
+    while ((operacao != 'c') && (operacao != 'b')) {
+        printf("\"c\" para cavar | \"b\" para colocar bandeira: ");
+        scanf("%c", &operacao);
+    }
+
+    limpa_buffer();
+
     do {
         printf("Escolha uma posição válida (ex:A 1): ");
         res = scanf("%c %d", &pos1, &pos2);
-
-        limpar_buffer();
 
         // convertendo pos1 para int
         pos1 -= 17;
@@ -153,17 +162,23 @@ void jogar(void) {
         if (item.esta_aberto) {
             printf("Esse quadrado já foi aberto!\n");
         }
+
+        limpa_buffer();
     } while ((item.esta_aberto) || (valida_posicao(pos) == 1) || (res == 1));
 
-    if (item.eh_bomba) {
-        printf("Você acertou uma bomba!\n");
-        ver_tabuleiro(1);
-        exit(0);
-    }
+    if (operacao == 'c') {
+        if (item.eh_bomba) {
+            printf("Você acertou uma bomba!\n");
+            ver_tabuleiro(1);
+            exit(0);
+        }
 
-    tabuleiro[pos[0]][pos[1]].esta_aberto = 1;
-    tabuleiro[pos[0]][pos[1]].caractere = '0';
-    abre_espaco(pos);
+        tabuleiro[pos[0]][pos[1]].esta_aberto = 1;
+        tabuleiro[pos[0]][pos[1]].caractere = '0';
+        abre_espaco(pos);
+    } else {
+        adiciona_bandeira(pos);
+    }
 }
 
 void abre_espaco(int pos[2]) {
@@ -240,7 +255,7 @@ int conta_quadrados(char *item) {
 
 int valida_posicao(int pos[2]) { return ((pos[0] < MIN) || (pos[0] > MAX)) || ((pos[1] < MIN) || (pos[1] > MAX)); }
 
-void limpar_buffer(void) {
+void limpa_buffer(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF) {
     }
