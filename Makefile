@@ -1,7 +1,7 @@
 CC = gcc
-CFLAGS = -c
+CFLAGS = -Iinclude -c
 
-OBJ = main.o
+OBJ = main.o board.o display.o input.o game.o
 BIN = jogo
 
 all: $(BIN)
