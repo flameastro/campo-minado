@@ -76,15 +76,8 @@ void jogar(quadrado tabuleiro[LINHAS][COLUNAS]) {
     int res;
 
     do {
-        printf("\"c\" para cavar | \"b\" para colocar/remover bandeira: ");
-        scanf("%c", &operacao);
-
-        limpa_buffer();
-    } while ((operacao != 'c') && (operacao != 'b'));
-
-    do {
-        printf("Escolha uma posição válida (ex:A0): ");
-        res = scanf("%c%d", &pos1, &pos2);
+        printf("Escolha uma posição válida (ex:c A0 ou b A0): ");
+        res = scanf("%c %c%d", &operacao, &pos1, &pos2);
 
         // convertendo pos1 para int
         pos1 -= 17; // modificando pelo ASCII
@@ -100,7 +93,8 @@ void jogar(quadrado tabuleiro[LINHAS][COLUNAS]) {
         }
 
         limpa_buffer();
-    } while ((item.esta_aberto) || (valida_posicao(pos) == 1) || (res == 1));
+    } while ((item.esta_aberto) || (valida_posicao(pos) == 1) || (res == 1) ||
+             ((operacao != 'c') && (operacao != 'b')));
 
     if (operacao == 'c') {
         if (item.eh_bomba) {

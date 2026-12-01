@@ -12,8 +12,14 @@ quadrado tabuleiro[LINHAS][COLUNAS];
 int main(void) {
     int dificuldade = 0, frequencia_bombas = 0;
 
+    printf("--- REGRAS ---\n");
+    printf("Seu objetivo é cavar o tabuleiro todo a fim de não cavar uma bomba\n");
+    printf("Você pode usar o prefixo c para cavar e b para colocar/remover uma bandeira\n");
+    printf("Inserir bandeiras é totalmente opcional, e serve apenas para marcar onde você ACHA que tem uma bomba\n");
+    printf("Lances válidos são: c A0, c E4, b G2\n");
+
     do {
-        printf("Escolha a dificuldade (1-3)\n");
+        printf("--- ESCOLHA A DIFICULDADE (1-3) --- \n");
         printf("---------------------------\n");
         printf("1 - Fácil\n");
         printf("2 - Médio\n");
