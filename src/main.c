@@ -35,8 +35,8 @@ int main(void) {
 
     montar_tabuleiro(frequencia_bombas, tabuleiro);
 
-    int bombas = conta_quadrados("bomba", tabuleiro);
-    int abertos = conta_quadrados("aberto", tabuleiro);
+    int bombas = conta_bombas(tabuleiro);
+    int abertos = conta_abertos(tabuleiro);
     int restantes = QUADRADOS_TOTAIS - bombas - abertos;
 
     while (restantes > 0) {
@@ -46,8 +46,7 @@ int main(void) {
 
         jogar(tabuleiro);
 
-        bombas = conta_quadrados("bomba", tabuleiro);
-        abertos = conta_quadrados("aberto", tabuleiro);
+        abertos = conta_abertos(tabuleiro);
         restantes = QUADRADOS_TOTAIS - bombas - abertos;
 
         system("clear");

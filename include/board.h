@@ -14,7 +14,8 @@ typedef struct {
 } quadrado;
 
 void montar_tabuleiro(int frequencia_bombas, quadrado tabuleiro[LINHAS][COLUNAS]);
-int conta_quadrados(char *item, quadrado tabuleiro[LINHAS][COLUNAS]);
+int conta_bombas(quadrado tabuleiro[LINHAS][COLUNAS]);
+int conta_abertos(quadrado tabuleiro[LINHAS][COLUNAS]);
 int valida_posicao(int pos[2]);
 
 #endif // BOARD_H

@@ -30,19 +30,27 @@ void montar_tabuleiro(int frequencia_bombas, quadrado tabuleiro[LINHAS][COLUNAS]
     }
 }
 
-int conta_quadrados(char *item, quadrado tabuleiro[LINHAS][COLUNAS]) {
+int conta_bombas(quadrado tabuleiro[LINHAS][COLUNAS]) {
     int total = 0;
 
     for (int i = 0; i < LINHAS; i++) {
         for (int j = 0; j < COLUNAS; j++) {
-            if (strcmp(item, "bomba") == 0) {
-                if (tabuleiro[i][j].eh_bomba) {
-                    total++;
-                }
-            } else if (strcmp(item, "aberto") == 0) {
-                if (tabuleiro[i][j].esta_aberto) {
-                    total++;
-                }
+            if (tabuleiro[i][j].eh_bomba) {
+                total++;
+            }
+        }
+    }
+
+    return total;
+}
+
+int conta_abertos(quadrado tabuleiro[LINHAS][COLUNAS]) {
+    int total = 0;
+
+    for (int i = 0; i < LINHAS; i++) {
+        for (int j = 0; j < COLUNAS; j++) {
+            if (tabuleiro[i][j].esta_aberto) {
+                total++;
             }
         }
     }
