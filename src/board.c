@@ -58,4 +58,6 @@ int conta_abertos(quadrado tabuleiro[LINHAS][COLUNAS]) {
     return total;
 }
 
-int valida_posicao(int pos[2]) { return ((pos[0] < MIN) || (pos[0] > MAX)) || ((pos[1] < MIN) || (pos[1] > MAX)); }
+int posicao_eh_valida(int pos[2]) {
+    return ((pos[0] >= MIN) && (pos[0] <= MAX)) && ((pos[1] >= MIN) && (pos[1] <= MAX));
+}
